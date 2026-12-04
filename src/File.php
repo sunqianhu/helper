@@ -94,4 +94,31 @@ class File
 
         return $path;
     }
+
+    /**
+     * 得到可读的文件大小
+     * @param $byte
+     * @param $precision
+     * @return string
+     * @throws Exception
+     */
+    public function getReadableSize($byte, $precision = 2)
+    {
+        if (!is_numeric($byte) || $byte < 0) {
+            throw new Exception('文件大小必须是非负的有限数值');
+        }
+        if ($precision < 0) {
+            throw new Exception('小数位数不能小于 0');
+        }
+
+        $units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB'];
+        $size = (float)$byte;
+        $unit = 0;
+        while (round($size, $precision) >= 1024 && $unit < count($units) - 1) {
+            $size /= 1024;
+            $unit++;
+        }
+
+        return round($size, $precision) . $units[$unit];
+    }
 }

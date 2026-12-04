@@ -563,6 +563,12 @@ use Sunqianhu\Helper\File;
 
 $file = new File();
 
+$file->getReadableSize(0);                 // '0 B'
+$file->getReadableSize(1024);              // '1 KB'
+$file->getReadableSize(1536);              // '1.5 KB'
+$file->getReadableSize(1048576);           // '1 MB'
+$file->getReadableSize(1234567, 1);        // '1.2 MB'
+
 $path = $file->makeModuleFilePath('exports', 'txt');
 $fullPath = $file->getFullPath($path);
 $url = $file->getUrl($path);
@@ -574,11 +580,14 @@ $url = $file->getUrl($path);
 | --- | --- |
 | `getUrl($path)` | 访问前缀加文件相对路径 |
 | `getFullPath($path)` | 存储根目录加文件相对路径 |
+| `getReadableSize($byte, $precision = 2)` | 将字节数换算为可读的文件大小，默认最多保留两位小数 |
 | `makeModuleDirPath($module = '')` | 创建模块下的日期目录，返回带尾部 `/` 的相对目录 |
 | `makeModuleFilePath($module = '', $ext = '')` | 创建日期目录并生成相对文件路径，发现同名路径已存在时重新生成，不创建文件本身 |
 | `unlinkFile($path)` | 删除相对路径对应的文件；路径为空、目标不存在或不是文件时抛出异常 |
 
 `makeModuleFilePath()` 只生成并检查路径，不会占用文件名。需要避免覆盖已有文件时，实际保存处应使用 `fopen($fullPath, 'xb')` 独占创建；`Image::saveBase64ContentToFile()` 已采用这种方式。
+
+`getReadableSize()` 按 1024 进位，使用 B、KB、MB、GB、TB、PB、EB 单位，并省略小数末尾多余的 0。读取实际文件时，可将 `filesize()` 返回的字节数传入。文件大小必须是非负的有限数值，小数位数不能小于 0，否则抛出异常。
 
 路径、模块名和扩展名应由业务控制；该类直接拼接路径，不负责目录穿越校验。
 
