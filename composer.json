@@ -27,6 +27,7 @@
       "ext-pdo": "*",
       "ext-gd": "*",
       "ext-zip": "*",
-      "ext-json": "*"
+      "ext-json": "*",
+        "phpoffice/phpspreadsheet": "^5.12"
     }
 }
