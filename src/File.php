@@ -18,6 +18,18 @@ class File
     }
 
     /**
+     * 得到带域名的文件访问地址
+     * @param string $path 相对于文件根目录的路径
+     * @return string
+     * @throws Exception
+     */
+    public function getUrlWithDomain(string $path): string
+    {
+        $config = new Config();
+        return $config->get('file.access_prefix_with_domain') . $path;
+    }
+
+    /**
      * 得到全路径
      * @param $path
      * @return string
