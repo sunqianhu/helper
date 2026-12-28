@@ -129,7 +129,7 @@ Composer **只执行宿主项目 `composer.json` 中的脚本**，不会执行�
 ```text
 your-project/
 ├── config/
-│   ├── database.php
+│   ├── db.php
 │   ├── file.php
 │   └── file_log.php
 ├── public/
@@ -159,7 +159,7 @@ Installer::install(__DIR__ . '/app/config/helper');
 
 ### 数据库配置
 
-编辑 `config/database.php`：
+编辑 `config/db.php`。已有项目如果使用 `config/database.php`，请将文件改名为 `config/db.php`，保留原有配置内容。
 
 ```php
 <?php
@@ -193,15 +193,17 @@ return [
 <?php
 
 return [
-    'root_path' => dirname(__DIR__) . '/public/storage/',
-    'access_prefix' => '/storage/',
+    'root_path' => dirname(__DIR__) . '/public/storage',
+    'access_prefix' => '/storage',
+    'access_prefix_with_domain' => 'https://example.com/storage',
 ];
 ```
 
-- `root_path`：磁盘上的存储根目录，末尾保留 `/`。
-- `access_prefix`：访问 URL 的前缀，末尾保留 `/`，也可以填写完整域名。
+- `root_path`：磁盘上的存储根目录，末尾的 `/` 可省略。
+- `access_prefix`：文件访问 URL 的前缀，用于 `getUrl()`，末尾的 `/` 可省略。
+- `access_prefix_with_domain`：带域名的访问 URL 前缀，用于 `getUrlWithDomain()`，末尾的 `/` 可省略。
 
-`getFullPath()` 和 `getUrl()` 直接拼接这些前缀与文件相对路径。访问前缀需要与 Web 服务器的实际映射一致；包中自带模板的访问前缀为 `/api/storage/`。
+目录和相对路径统一使用正斜杠 `/`。拼接时会修剪前缀末尾和相对路径开头的 `/`，再补上一个 `/`。例如 `/storage` 与 `/avatars/a.png` 会拼成 `/storage/avatars/a.png`。访问前缀需要与 Web 服务器的实际映射一致；包中自带模板的访问前缀为 `/api/storage/`。
 
 ### 日志配置
 
@@ -225,9 +227,9 @@ use Sunqianhu\Helper\Config;
 $config = new Config();
 
 $rootPath = $config->getFullRootPath(); // 宿主项目的 config 目录，路径以 / 结尾
-$database = $config->get('database');
-$host = $config->get('database.host');
-$timeout = $config->get('database.timeout', 10);
+$database = $config->get('db');
+$host = $config->get('db.host');
+$timeout = $config->get('db.timeout', 10);
 ```
 
 `get($name, $default = null)` 使用点号读取嵌套配置。配置文件不存在时抛出异常；文件内的键不存在或值为 `null` 时返回默认值。
@@ -572,6 +574,7 @@ $file->getReadableSize(1234567, 1);        // '1.2 MB'
 $path = $file->makeModuleFilePath('exports', 'txt');
 $fullPath = $file->getFullPath($path);
 $url = $file->getUrl($path);
+$urlWithDomain = $file->getUrlWithDomain($path);
 ```
 
 生成的相对路径结构为 `模块名/年/月/日/32位随机名.扩展名`，例如 `exports/YYYY/MM/DD/{random}.txt`。文件名通过 `md5(time() . bin2hex(random_bytes(16)))` 生成；是否覆盖已有文件由实际写入方式决定。
@@ -579,9 +582,10 @@ $url = $file->getUrl($path);
 | 方法 | 说明 |
 | --- | --- |
 | `getUrl($path)` | 访问前缀加文件相对路径 |
+| `getUrlWithDomain($path)` | 带域名的访问前缀加文件相对路径 |
 | `getFullPath($path)` | 存储根目录加文件相对路径 |
 | `getReadableSize($byte, $precision = 2)` | 将字节数换算为可读的文件大小，默认最多保留两位小数 |
-| `makeModuleDirPath($module = '')` | 创建模块下的日期目录，返回带尾部 `/` 的相对目录 |
+| `makeModuleDirPath($module = '')` | 修剪模块名首尾的 `/`，创建模块下的日期目录，返回带尾部 `/` 的相对目录 |
 | `makeModuleFilePath($module = '', $ext = '')` | 创建日期目录并生成相对文件路径，发现同名路径已存在时重新生成，不创建文件本身 |
 | `unlinkFile($path)` | 删除相对路径对应的文件；路径为空、目标不存在或不是文件时抛出异常 |
 

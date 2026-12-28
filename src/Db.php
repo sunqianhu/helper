@@ -21,7 +21,7 @@ class Db
     {
         if (empty($config)) {
             $config = new Config();
-            $config = $config->get('database');
+            $config = $config->get('db');
         }
         if(empty($config)){
             throw new Exception('数据库配置不存在');

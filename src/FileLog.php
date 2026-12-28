@@ -6,24 +6,27 @@ use Exception;
 
 class FileLog
 {
-    private $fullPath;
+    private $fullPathFile;
 
     /**
      * 构造函数
-     * @param $config
+     * @param $fileName
      * @throws Exception
      */
-    public function __construct($config = [])
+    public function __construct($fileName = 'default')
     {
-        if (empty($config)) {
-            $config = new Config();
-            $config = $config->get('file_log');
+        $config = new Config();
+        $config = $config->get('file_log');
+        if(!isset($config['full_directory']) || trim($config['full_directory']) === ''){
+            throw new Exception('请配置文件日志所在目录');
         }
-        if(empty($config['full_path'])){
-            throw new Exception('请配置文件日志路径');
+        $fullPathDirectory = $config['full_path_directory'];
+        $fullPathDirectory = rtrim($fullPathDirectory, '/').'/'.date('Y/m/d/');
+        if (!@mkdir($fullPathDirectory, 0755, true) && !is_dir($fullPathDirectory)) {
+            throw new Exception('日志目录创建失败');
         }
-
-        $this->fullPath = $config['full_path'];
+        $fullPathFile = $fullPathDirectory.$fileName.'.log';
+        $this->fullPathFile = $fullPathFile;
     }
 
     /**
@@ -31,7 +34,7 @@ class FileLog
      */
     public function info($content){
         $content = '[info] '.date('Y-m-d H:i:s').' '.$content.PHP_EOL;
-        file_put_contents($this->fullPath, $content, FILE_APPEND);
+        file_put_contents($this->fullPathFile, $content, FILE_APPEND);
     }
 
     /**
@@ -42,7 +45,7 @@ class FileLog
     public function warning($content)
     {
         $content = '[warning] '.date('Y-m-d H:i:s').' '.$content.PHP_EOL;
-        file_put_contents($this->fullPath, $content, FILE_APPEND);
+        file_put_contents($this->fullPathFile, $content, FILE_APPEND);
     }
 
     /**
@@ -52,7 +55,7 @@ class FileLog
      */
     public function error($content){
         $content = '[error] '.date('Y-m-d H:i:s').' '.$content.PHP_EOL;
-        file_put_contents($this->fullPath, $content, FILE_APPEND);
+        file_put_contents($this->fullPathFile, $content, FILE_APPEND);
     }
 
     /**
@@ -62,6 +65,6 @@ class FileLog
      */
     public function success($content){
         $content = '[success] '.date('Y-m-d H:i:s').' '.$content.PHP_EOL;
-        file_put_contents($this->fullPath, $content, FILE_APPEND);
+        file_put_contents($this->fullPathFile, $content, FILE_APPEND);
     }
 }

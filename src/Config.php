@@ -21,7 +21,7 @@ class Config
         }
 
         // 兼容不提供 InstalledVersions 的旧版 Composer 标准安装目录
-        return dirname(__DIR__, 4) . '/config/';
+        return rtrim(dirname(__DIR__, 4), '/') . '/config/';
     }
 
     /**

@@ -14,7 +14,7 @@ class File
     public function getUrl($path)
     {
         $config = new Config();
-        return $config->get('file.access_prefix') . $path;
+        return rtrim($config->get('file.access_prefix'), '/') . '/' . ltrim($path, '/');
     }
 
     /**
@@ -26,7 +26,7 @@ class File
     public function getUrlWithDomain(string $path): string
     {
         $config = new Config();
-        return $config->get('file.access_prefix_with_domain') . $path;
+        return rtrim($config->get('file.access_prefix_with_domain'), '/') . '/' . ltrim($path, '/');
     }
 
     /**
@@ -37,7 +37,7 @@ class File
      */
     public function getFullPath($path){
         $config = new Config();
-        return $config->get('file.root_path') . $path;
+        return rtrim($config->get('file.root_path'), '/') . '/' . ltrim($path, '/');
     }
 
     /**
@@ -68,7 +68,8 @@ class File
      */
     public function makeModuleDirPath($module = ''){
         $path = '';
-        if ($module != '') {
+        $module = trim($module, '/');
+        if ($module !== '') {
             $path = $module . '/';
         }
         $path .= date('Y/m/d') . '/'; // 目录
